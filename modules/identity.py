@@ -20,7 +20,7 @@ def identity_handler(pkt):
                             "mac":  mac,
                             "time": str(datetime.datetime.now())
                         }
-                        print(f"[IDENTITY] {identity:<35} | MAC: {mac}")
+                        print(f"    [IDENTITY] {identity:<35} | MAC: {mac}")
                         os.makedirs(LOOT_DIR, exist_ok=True)
                         with open(os.path.join(LOOT_DIR, "identities.txt"), "a") as f:
                             f.write(f"{datetime.datetime.now()} | {identity} | {mac}\n")
@@ -29,7 +29,7 @@ def identity_handler(pkt):
 
 
 def harvest_identities(iface, duration=60):
-    print(f"\n[*] Harvesting EAP identities on {iface}")
+    print(f"\n[*] Harvesting EAP identities silently on {iface}")
     print(f"[*] Duration: {duration}s | Saving to loot/identities.txt")
     print("[*] Press Ctrl+C to stop early\n")
 
@@ -44,8 +44,10 @@ def harvest_identities(iface, duration=60):
     except KeyboardInterrupt:
         pass
 
-    print(f"\n[+] Harvested {len(harvested)} unique identities")
-    for identity, info in harvested.items():
-        print(f"    {identity} → {info['mac']}")
+    unique = len(harvested)
+    print(f"\n[+] Harvested {unique} unique identities")
+    if unique > 0:
+        for identity, info in harvested.items():
+            print(f"    {identity} → {info['mac']}")
 
     return harvested

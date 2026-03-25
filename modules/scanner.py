@@ -1,11 +1,8 @@
 import subprocess
-import re
 import time
 import os
 
 def scan_enterprise_networks(iface, duration=15):
-    """Scan for WPA2-Enterprise (MGT auth) networks"""
-
     print(f"\n[*] Scanning for WPA2-Enterprise networks on {iface} ({duration}s)...")
     print("[*] Look for AUTH = MGT in results\n")
 
@@ -21,7 +18,10 @@ def scan_enterprise_networks(iface, duration=15):
 
     time.sleep(duration)
     proc.terminate()
-    time.sleep(1)
+    try:
+        proc.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        proc.kill()
 
     csv_file = out_file + "-01.csv"
     networks = []
@@ -33,11 +33,13 @@ def scan_enterprise_networks(iface, duration=15):
     with open(csv_file, "r", errors="ignore") as f:
         lines = f.readlines()
 
-    # Parse CSV — enterprise APs have MGT auth type
+    # Parse CSV — enterprise APs have MGT auth type (skip headers)
     for line in lines:
         parts = [p.strip() for p in line.split(",")]
+        # A valid airodump csv AP line has 14+ fields
         if len(parts) < 14:
             continue
+        
         bssid   = parts[0]
         channel = parts[3].strip()
         auth    = parts[7].strip()
@@ -50,8 +52,15 @@ def scan_enterprise_networks(iface, duration=15):
                 "essid":   essid,
                 "auth":    auth
             })
+            
+    # Clean up tmp files
+    for ext in [".csv", ".kismet.csv", ".kismet.netxml", ".log.csv", ".cap"]:
+        try:
+            os.remove(f"{out_file}-01{ext}")
+        except FileNotFoundError:
+            pass
 
-    # Remove duplicates
+    # unique filter
     seen = set()
     unique = []
     for n in networks:
@@ -64,13 +73,9 @@ def scan_enterprise_networks(iface, duration=15):
 
 
 def interactive_target_select(iface, duration=15):
-    """Scan and let user pick a target interactively"""
-
     networks = scan_enterprise_networks(iface, duration)
 
     if not networks:
-        print("[!] No WPA2-Enterprise networks found.")
-        print("[!] Make sure adapter is in monitor mode: sudo airmon-ng start wlan0")
         return None
 
     print("\n╔══════════════════════════════════════════════════════════╗")
@@ -80,7 +85,7 @@ def interactive_target_select(iface, duration=15):
     print("╠═══╬══════════════════════╬═══════════════════╬══════════╣")
 
     for i, net in enumerate(networks):
-        print(f"║ {i+1} ║ {net['bssid']:<20} ║ {net['essid']:<17} ║ ch {net['channel']:<5} ║")
+        print(f"║ {i+1:<1} ║ {net['bssid']:<20} ║ {net['essid']:<17} ║ ch {net['channel']:<5} ║")
 
     print("╚═══╩══════════════════════╩═══════════════════╩══════════╝")
 
