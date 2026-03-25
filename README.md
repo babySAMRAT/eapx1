@@ -91,7 +91,7 @@ sudo apt update
 sudo apt install python3-scapy python3-flask python3-netaddr python3-colorama
 
 # Generate certificates
-python3 eapx.py setup
+sudo python3 eapx.py setup
 ```
 
 ---
