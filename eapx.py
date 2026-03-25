@@ -189,7 +189,7 @@ def cmd_menu(args):
     print("║  9.  Crack hashes                    ║")
     print("║  10. Generate report                 ║")
     print("╚══════════════════════════════════════╝")
-
+#in crack hashes ..in future te user can load his custom wordlist
     choice = input("\n[?] Enter number: ").strip()
     iface  = input("[?] Interface (e.g. wlan0mon): ").strip()
 
