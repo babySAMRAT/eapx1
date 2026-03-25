@@ -87,7 +87,8 @@ sudo apt install -y hostapd aircrack-ng openssl iw net-tools \
   python3-scapy python3-flask python3-netaddr python3-colorama wordlists
 
 # Python packages
-pip3 install -r requirement.txt
+sudo apt update
+sudo apt install python3-scapy python3-flask python3-netaddr python3-colorama
 
 # Generate certificates
 python3 eapx.py setup
